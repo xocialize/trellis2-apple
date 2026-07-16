@@ -149,7 +149,7 @@ class MlxSparseStructureFlowModel(nn.Module):
         h = self.input_layer(h)
 
         # Match upstream bfloat16 reduced-precision casting (manual_cast)
-        compute_dtype = mx.bfloat16
+        import os as _os; compute_dtype = mx.float32 if _os.environ.get('TRELLIS_FP32') else mx.bfloat16
         h = h.astype(compute_dtype)
 
         t_emb = self.t_embedder(t)
@@ -288,7 +288,7 @@ class MlxSLatFlowModel(nn.Module):
         h = self.input_layer(x.feats)
 
         # Match upstream bfloat16 reduced-precision casting (manual_cast)
-        compute_dtype = mx.bfloat16
+        import os as _os; compute_dtype = mx.float32 if _os.environ.get('TRELLIS_FP32') else mx.bfloat16
         h = h.astype(compute_dtype)
 
         t_emb = self.t_embedder(t)
