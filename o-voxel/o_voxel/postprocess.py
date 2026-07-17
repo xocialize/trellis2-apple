@@ -178,9 +178,17 @@ def to_glb(
     if verbose:
         print(f"Original mesh: {vertices.shape[0]} vertices, {faces.shape[0]} faces")
 
-    # Move data to GPU
+    # Move data to the backend device. All of these tensors meet in downstream
+    # ops (remesh center/scale from aabb, attribute grid-sampling), so every
+    # one must land on `device` — pipeline outputs arrive on MPS while the
+    # Metal backend computes on cpu tensors (unified memory).
     vertices = vertices.to(device)
     faces = faces.to(device)
+    coords = coords.to(device)
+    attr_volume = attr_volume.to(device)
+    aabb = aabb.to(device)
+    voxel_size = voxel_size.to(device)
+    grid_size = grid_size.to(device)
 
     # Initialize mesh handler
     mesh = _MeshBackend()
